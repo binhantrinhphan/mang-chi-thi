@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Màng Chỉ Thị – Đánh Giá Tươi / Ôi</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        #box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            display: inline-block;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+        #preview {
+            max-width: 300px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Màng Chỉ Thị Anthocyanin – Nhận Diện Độ Tươi Thực Phẩm</h2>
+
+<div id="box">
+    <input type="file" id="upload" accept="image/*">
+    <br>
+    <img id="preview">
+    <p id="result"></p>
+</div>
+
+<script>
+const upload = document.getElementById("upload");
+const preview = document.getElementById("preview");
+const result = document.getElementById("result");
+
+upload.addEventListener("change", function () {
+    const file = upload.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        preview.src = e.target.result;
+
+        const img = new Image();
+        img.src = e.target.result;
+
+        img.onload = function () {
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("2d");
+
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+
+            let R = 0, G = 0, B = 0;
+            let count = data.length / 4;
+
+            for (let i = 0; i < data.length; i += 4) {
+                R += data[i];
+                G += data[i + 1];
+                B += data[i + 2];
+            }
+
+            const avgR = R / count;
+            const avgG = G / count;
+            const avgB = B / count;
+
+            let text = "";
+            let color = "";
+
+            if (avgR > avgG * 1.4 && avgR > avgB * 1.2) {
+                text = "🟢 RẤT TƯƠI – (pH 4–5, màng hồng)";
+                color = "green";
+            }
+            else if (Math.abs(avgR - avgB) < 25 && avgG < avgR * 0.7) {
+                text = "🟢 TƯƠI – (pH 6–7, màng tím)";
+                color = "green";
+            }
+            else if (avgB > avgR * 1.5 && avgB > avgG * 1.2) {
+                text = "🟡 BẮT ĐẦU HỎNG – (pH 8–9, màng xanh dương)";
+                color = "orange";
+            }
+            else if (avgG > avgB * 1.2 && avgG > avgR * 1.5) {
+                text = "🔴 ÔI THIU – (pH 10–11, màng xanh ngọc)";
+                color = "red";
+            }
+            else {
+                text = "⚪ KHÔNG RÕ – vui lòng chụp rõ vùng màng chỉ thị";
+                color = "gray";
+            }
+
+            result.innerHTML = text;
+            result.style.color = color;
+        };
+    };
+
+    reader.readAsDataURL(file);
+});
+</script>
+
+</body>
+</html>
